@@ -37,8 +37,8 @@ const template = {
 };
 
 describe('mergeTemplate', () => {
-  it('should yield an array of message objects', () => {
-    const result = merge.mergeTemplate(template);
+  it('should yield an array of message objects', async () => {
+    const result = await merge.mergeTemplate(template);
     expect(result).toBeTruthy();
     expect(result).toHaveLength(2);
     expect(result[0].body).toMatch('body test');
@@ -53,16 +53,14 @@ describe('renderMerge', () => {
     foo: 'test'
   };
 
-  it('should yield a rendered merge string', () => {
-    const result = merge.renderMerge(str, context);
+  it('should yield a rendered merge string', async () => {
+    const result = await merge.renderMerge(str, context);
     expect(result).toBeTruthy();
     expect(result).toMatch('Hello test');
   });
 
-  it('should throw an error on an unrecognized dialect', () => {
+  it('should throw an error on an unrecognized dialect', async () => {
     const dialect = 'badDialect';
-    const result = () => merge.renderMerge(str, context, dialect);
-    expect(result).toBeTruthy();
-    expect(result).toThrow(`Dialect ${dialect} not supported`);
+    await expect(merge.renderMerge(str, context, dialect)).rejects.toThrow(`Dialect ${dialect} not supported`);
   });
 });

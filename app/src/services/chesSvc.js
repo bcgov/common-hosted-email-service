@@ -441,7 +441,7 @@ class ChesService {
 
     try {
       if (ethereal) {
-        const contexts = mergeComponent.mergeTemplate(template);
+        const contexts = await mergeComponent.mergeTemplate(template);
 
         // Send all mail messages with defined transport object
         const results = await Promise.all(contexts.map(context => {
@@ -453,7 +453,7 @@ class ChesService {
         return results;
       } else {
         // build out the individual messages from the payload...
-        const contexts = mergeComponent.mergeTemplate(template);
+        const contexts = await mergeComponent.mergeTemplate(template);
 
         // create the transaction and messages...
         let trxn = await this.dataService.createTransaction(client, contexts);
