@@ -23,7 +23,11 @@ const baseNodemailerConfig = {
   tls: {
     rejectUnauthorized: false // do not fail on invalid certs
   },
-  connectionTimeout: 10 * 1000 // Timeout SMTP connection attempt after 10 seconds
+  connectionTimeout: 10 * 1000, // Timeout SMTP connection attempt after 10 seconds
+  // Never let message content be loaded from a local file or a URL.
+  // Nodemailer applies these to every message and message data cannot turn them back off.
+  disableFileAccess: true,
+  disableUrlAccess: true
 };
 
 let etherealConnection;

@@ -43,19 +43,44 @@ class EmailService {
   }
 
   /**
-   * Create a nodemailer envelope from a Message
+   * Create a nodemailer envelope from a Message.
+   * Only the fields of the API message schema are copied. Anything else a caller sent
+   * (for example nodemailer's `raw`, `alternatives`, `headers`, or an attachment `path` or
+   * `href`) would otherwise be interpreted by nodemailer, which can read local files,
+   * fetch URLs or replace the whole message.
    * @param {object} message - a Message (email)
    * @returns {object} - the nodemailer message
    */
   createEnvelope(message) {
-    const envelope = utils.filterUndefinedAndEmptyArray(message);
-    // Reassign the body field into the type specified by bodyType
-    delete Object.assign(envelope, {
-      [message.bodyType]: envelope['body']
-    })['body'];
-    // Remove the bodyType property
-    delete envelope['bodyType'];
-    return envelope;
+    return utils.filterUndefinedAndEmptyArray({
+      from: message.from,
+      to: message.to,
+      cc: message.cc,
+      bcc: message.bcc,
+      subject: message.subject,
+      // Place the body in the field specified by bodyType
+      [message.bodyType === 'html' ? 'html' : 'text']: message.body,
+      encoding: message.encoding,
+      priority: message.priority,
+      attachments: Array.isArray(message.attachments)
+        ? message.attachments.map(EmailService.createAttachment)
+        : undefined
+    });
+  }
+
+  /**
+   * Create a nodemailer attachment from an API attachment.
+   * Only inline string content is kept, so nodemailer never resolves a file path or URL.
+   * @param {object} attachment - an API attachment
+   * @returns {object} - the nodemailer attachment
+   */
+  static createAttachment(attachment) {
+    return utils.filterUndefinedAndEmptyArray({
+      filename: attachment?.filename,
+      content: (typeof attachment?.content === 'string') ? attachment.content : undefined,
+      contentType: attachment?.contentType,
+      encoding: attachment?.encoding
+    });
   }
 
   /**
