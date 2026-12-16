@@ -156,10 +156,10 @@ class ChesService {
       const messages = await this.dataService.findMessagesByQuery(client, messageId, status, tag, transactionId);
 
       const integrityList = [];
-      await Promise.all(messages.map(msg => {
+      await Promise.all(messages.map(async msg => {
         try {
           // Try removing directly from queue, then update db afterwards
-          this.queueService.removeJob(client, msg.messageId);
+          await this.queueService.removeJob(client, msg.messageId);
         } catch (e) {
           if (e instanceof ClientMismatchError || e instanceof NotFoundError ||
             e instanceof UncancellableError) {
