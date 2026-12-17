@@ -534,7 +534,10 @@ const validatorUtils = {
   bcGovSenderRules: x => {
     if (config.has('server.bcGovSenderRules')) {
       if (!validatorUtils.isString(x)) return false;
-      const isBCGovSender = x.match(/^.*@(.*\.)*gov\.bc\.ca$/gi);
+      // match email addresses ending with gov.bc.ca but not donotreply@gov.bc.ca
+      // Don't match on emails starting with `@........`,
+      // which is invalid and can cause issues since it runs O(n^k)
+      const isBCGovSender = x.match(/^[^@]+@([^@.]+\.)*gov\.bc\.ca$/i);
       const isDoNotReply = x.match(/^donotreply@gov\.bc\.ca$/gi);
       return !!(isBCGovSender && !isDoNotReply);
     }
