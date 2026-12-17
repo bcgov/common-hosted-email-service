@@ -19,4 +19,5 @@ WORKDIR ${APP_ROOT}/app
 RUN npm ci --omit=dev
 
 EXPOSE ${APP_PORT}
-CMD ["node", "./bin/www"]
+# isolated-vm (used to render mail merge templates) requires --no-node-snapshot on Node 20+
+CMD ["node", "--no-node-snapshot", "./bin/www"]

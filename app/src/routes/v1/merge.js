@@ -19,9 +19,9 @@ mergeRouter.post('/', validateMerge, async (req, res, next) => {
 });
 
 /** Template mail merge validation & preview endpoint */
-mergeRouter.post('/preview', validateMerge, (req, res, next) => {
+mergeRouter.post('/preview', validateMerge, async (req, res, next) => {
   try {
-    const result = mergeComponent.mergeTemplate(req.body);
+    const result = await mergeComponent.mergeTemplate(req.body);
     res.status(201).json(result);
   } catch (error) {
     next(error);

@@ -875,6 +875,18 @@ describe('models.message.from', () => {
     const result = models.message.validSender(email);
     expect(result).toBe(expected);
   });
+
+  it.each([
+    undefined,
+    null,
+    123,
+    ['ministry@gov.bc.ca'],
+    { from: 'ministry@gov.bc.ca' }
+  ])('should return false without throwing for %p when bcGovSenderRules is set', value => {
+    config.has.mockReturnValueOnce(true); // server.bcGovSenderRules
+    const result = models.message.validSender(value);
+    expect(result).toBe(false);
+  });
 });
 
 describe('models.message.priority', () => {
@@ -1338,6 +1350,19 @@ describe('validators.attachments', () => {
     const result = await validators.attachments(obj, realSmallFile.size);
     expect(result).toHaveLength(1);
     expect(result[0].message).toMatch(/content/);
+  });
+
+  it.each([
+    null,
+    'fileOk.pdf',
+    ['fileOk.pdf']
+  ])('should return an error without throwing when an attachment is %p', async value => {
+    const obj = {
+      attachments: [value]
+    };
+    const result = await validators.attachments(obj);
+    expect(result).toHaveLength(1);
+    expect(result[0].message).toMatch('Attachments[0]');
   });
 
 });
@@ -1909,6 +1934,29 @@ describe('validators.merge', () => {
     expect(result).toHaveLength(1);
     expect(result[0].message).toMatch(/contexts/);
     expect(result[0].message).toMatch(/array/);
+  });
+
+  it.each([
+    null,
+    'context',
+    [{ to: ['recipient@email.org'] }]
+  ])('should return an error without throwing when a merge context is %p', async value => {
+    const obj = goodMergeObject();
+    obj.contexts = [value];
+
+    const result = await validators.merge(obj);
+    expect(result).toHaveLength(1);
+    expect(result[0].message).toMatch('Contexts[0]');
+  });
+
+  it('should return errors without throwing when from is missing and bcGovSenderRules is set', async () => {
+    config.has.mockReturnValue(true); // server.bcGovSenderRules
+    const obj = goodMergeObject();
+    delete obj.from;
+
+    const result = await validators.merge(obj);
+    expect(result.length).toBeGreaterThan(0);
+    expect(result[0].message).toMatch(/from/);
   });
 
   it('should return an error when merges contexts has no to', async () => {

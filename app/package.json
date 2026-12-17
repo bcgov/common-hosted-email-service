@@ -22,10 +22,10 @@
     "rebuild": "npm run clean",
     "reinstall": "npm run purge",
     "serve": "nodemon ./bin/www",
-    "start": "node ./bin/www",
-    "test:all": "jest --verbose --forceExit --detectOpenHandles",
-    "test:integration": "jest --verbose --testPathIgnorePatterns unit --collectCoverage false --forceExit --detectOpenHandles",
-    "test:unit": "jest --verbose --testPathIgnorePatterns integration --forceExit --detectOpenHandles",
+    "start": "node --no-node-snapshot ./bin/www",
+    "test:all": "node --no-node-snapshot ./node_modules/jest/bin/jest.js --verbose --forceExit --detectOpenHandles",
+    "test:integration": "node --no-node-snapshot ./node_modules/jest/bin/jest.js --verbose --testPathIgnorePatterns unit --collectCoverage false --forceExit --detectOpenHandles",
+    "test:unit": "node --no-node-snapshot ./node_modules/jest/bin/jest.js --verbose --testPathIgnorePatterns integration --forceExit --detectOpenHandles",
     "test": "npm run test:unit"
   },
   "homepage": "https://github.com/bcgov/common-hosted-email-service",
@@ -42,6 +42,7 @@
     "globals": "^17.14.0",
     "helmet": "^8.3.0",
     "ioredis": "^6.0.0",
+    "isolated-vm": "^7.0.3",
     "js-yaml": "^5.5.0",
     "jsonwebtoken": "^9.0.3",
     "knex": "^3.3.0",
@@ -101,6 +102,9 @@
   },
   "license": "Apache-2.0",
   "nodemonConfig": {
+    "execMap": {
+      "js": "node --no-node-snapshot"
+    },
     "ignore": [
       "node_modules/**/node_modules",
       "test"

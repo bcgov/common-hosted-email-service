@@ -156,10 +156,10 @@ class ChesService {
       const messages = await this.dataService.findMessagesByQuery(client, messageId, status, tag, transactionId);
 
       const integrityList = [];
-      await Promise.all(messages.map(msg => {
+      await Promise.all(messages.map(async msg => {
         try {
           // Try removing directly from queue, then update db afterwards
-          this.queueService.removeJob(client, msg.messageId);
+          await this.queueService.removeJob(client, msg.messageId);
         } catch (e) {
           if (e instanceof ClientMismatchError || e instanceof NotFoundError ||
             e instanceof UncancellableError) {
@@ -441,7 +441,7 @@ class ChesService {
 
     try {
       if (ethereal) {
-        const contexts = mergeComponent.mergeTemplate(template);
+        const contexts = await mergeComponent.mergeTemplate(template);
 
         // Send all mail messages with defined transport object
         const results = await Promise.all(contexts.map(context => {
@@ -453,7 +453,7 @@ class ChesService {
         return results;
       } else {
         // build out the individual messages from the payload...
-        const contexts = mergeComponent.mergeTemplate(template);
+        const contexts = await mergeComponent.mergeTemplate(template);
 
         // create the transaction and messages...
         let trxn = await this.dataService.createTransaction(client, contexts);

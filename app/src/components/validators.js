@@ -243,6 +243,10 @@ const validators = {
       } else {
         // eslint-disable-next-line no-unused-vars
         await asyncForEach(obj.attachments, async (a, i, r) => {
+          if (!validatorUtils.isObject(a)) {
+            errors.push({ value: a, message: `Attachments[${i}] invalid value. Expect an attachment object.` });
+            return;
+          }
           let validateSize = true;
           if (!models.attachment.filename(a['filename'])) {
             errors.push({ value: a['filename'], message: `Attachments[${i}] invalid value \`filename\`.` });
@@ -312,6 +316,10 @@ const validators = {
         errors.push({ value: undefined, message: 'Invalid value `contexts`. Expect an array of contexts.' });
       } else {
         obj.contexts.forEach((c, i) => {
+          if (!validatorUtils.isObject(c)) {
+            errors.push({ value: c, message: `Contexts[${i}] invalid value. Expect a context object.` });
+            return;
+          }
           if (!models.context.to(c['to'])) {
             errors.push({ value: c['to'], message: `Contexts[${i}] invalid value \`to\`.` });
           }
@@ -512,6 +520,11 @@ const validatorUtils = {
     return num % 1 === 0;
   },
 
+  /** @function isObject */
+  isObject: x => {
+    return !!x && typeof x === 'object' && !Array.isArray(x);
+  },
+
   /** @function isString */
   isString: x => {
     return Object.prototype.toString.call(x) === '[object String]';
@@ -520,7 +533,11 @@ const validatorUtils = {
   /** @function bcGovSenderRules */
   bcGovSenderRules: x => {
     if (config.has('server.bcGovSenderRules')) {
-      const isBCGovSender = x.match(/^.*@(.*\.)*gov\.bc\.ca$/gi);
+      if (!validatorUtils.isString(x)) return false;
+      // match email addresses ending with gov.bc.ca but not donotreply@gov.bc.ca
+      // Don't match on emails starting with `@........`, which is invalid and can
+      // cause issues since it runs O(n^k)
+      const isBCGovSender = x.match(/^[^@]+@([^@.]+\.)*gov\.bc\.ca$/i);
       const isDoNotReply = x.match(/^donotreply@gov\.bc\.ca$/gi);
       return !!(isBCGovSender && !isDoNotReply);
     }

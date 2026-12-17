@@ -1,6 +1,20 @@
 const config = require('config');
 const Problem = require('api-problem');
+const log = require('../components/log')(module.filename);
 const { validators } = require('../components/validators');
+
+/**
+ * Responds when a validator could not finish, for example on malformed input.
+ * Express 4 does not catch errors from async middleware: an uncaught one becomes an
+ * unhandled rejection, which shuts the application down.
+ */
+const handleValidationException = (res, err, fn) => {
+  log.warn(`Validation could not complete: ${err.message}`, { function: fn });
+  return new Problem(422, {
+    detail: 'Validation failed',
+    errors: [{ value: undefined, message: 'Request body could not be validated.' }]
+  }).send(res);
+};
 
 const handleValidationErrors = (res, next, errors) => {
   if (errors && errors.length) {
@@ -25,12 +39,22 @@ const validation = {
   },
 
   validateEmail: async (req, res, next) => {
-    const errors = await validators.email(req.body, config.get('server.attachmentLimit'));
+    let errors;
+    try {
+      errors = await validators.email(req.body, config.get('server.attachmentLimit'));
+    } catch (err) {
+      return handleValidationException(res, err, 'validateEmail');
+    }
     handleValidationErrors(res, next, errors);
   },
 
   validateMerge: async (req, res, next) => {
-    const errors = await validators.merge(req.body, config.get('server.attachmentLimit'));
+    let errors;
+    try {
+      errors = await validators.merge(req.body, config.get('server.attachmentLimit'));
+    } catch (err) {
+      return handleValidationException(res, err, 'validateMerge');
+    }
     handleValidationErrors(res, next, errors);
   },
 
