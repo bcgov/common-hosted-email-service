@@ -1,5 +1,5 @@
 
-FROM docker.io/node:26.13.1-alpine3.23
+FROM docker.io/node:26.15.1-alpine3.25
 
 ARG APP_ROOT=/opt/app-root/src
 ENV APP_PORT=8080 \
